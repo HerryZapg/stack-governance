@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local test artifacts
+docs/stack-c7-log.jsonl
+docs/stack-advisory.json
+docs/stack-requirements.json
+docs/approved-pins.json
+docs/stack-close-report.json

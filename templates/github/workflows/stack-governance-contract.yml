@@ -1,0 +1,63 @@
+# Stack governance contract (P4C + ROI-9) — install via install_toolchain -InstallCiWorkflow
+name: Stack governance contract
+
+on:
+  pull_request:
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/pyproject.toml"
+      - "**/uv.lock"
+      - "**/pom.xml"
+      - "docs/approved-pins.json"
+      - "docs/stack-close-report.json"
+      - "pnpm-workspace.yaml"
+  push:
+    branches: [main, master]
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/pyproject.toml"
+      - "**/uv.lock"
+      - "**/pom.xml"
+      - "docs/approved-pins.json"
+      - "pnpm-workspace.yaml"
+
+jobs:
+  stack-contract:
+    runs-on: ubuntu-latest
+    env:
+      STACK_AUDIT_STRICT: "1"
+      STACK_ENFORCE_APPROVAL: "1"
+      STACK_POST_CLOSE_VERIFY: "1"
+      STACK_BLOCK_UNAPPROVED: "1"
+      STACK_C7_LOG_STRICT: "1"
+      STACK_FORBID_ALLOW_THEATER: "1"
+      STACK_MANIFEST_GUARD: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Mechanical smoke (contract + audit + P4C fixtures)
+        run: python3 scripts/run_mechanical_evals.py
+
+      - name: Stack audit (G4-MECH evidence on disk)
+        run: python3 scripts/lib/stack_audit_validate.py --repo . --phase all --strict
+
+      - name: Manifest guard (approved-pins freshness)
+        run: python3 scripts/lib/manifest_guard.py --repo .
+
+      - name: ROI-9 artifacts (approved-pins + close report + S6)
+        run: python3 scripts/lib/stack_roi_verify.py --repo . --require-s6
+
+      - name: Stack gate (approval + snapshot + close verify)
+        run: python3 scripts/stack_gate.py --repo .
+
+      - name: Stack contract (strict + lockfiles + unapproved guard)
+        env:
+          STACK_REQUIRE_APPROVED: "1"
+        run: python3 scripts/lib/stack_contract.py . docs/approved-pins.json --strict --with-lockfiles

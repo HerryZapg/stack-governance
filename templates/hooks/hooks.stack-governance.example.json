@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterMCPExecution": [
+      {
+        "command": "py -3 .cursor/hooks/after-mcp-context7-log.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

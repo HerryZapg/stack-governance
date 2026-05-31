@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "last_reviewed": null,
+  "stale_after_days": 90,
+  "context7_overrides": {
+    "example-tech": {
+      "package": "example-tech",
+      "recommended": ">=1.0.0",
+      "context7": {
+        "status": "pending",
+        "library_id": null,
+        "failure_reason": "Replace after stack-governance S1/S2 Context7 audit"
+      }
+    }
+  }
+}

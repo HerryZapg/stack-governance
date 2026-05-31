@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "feature": "<epic name>",
+  "mode": "B",
+  "audit_depth": "standard",
+  "turn": 1,
+  "last_updated": "2026-05-25",
+  "verified": [
+    {
+      "package": "ai",
+      "status": "resolved",
+      "library_id": "/vercel/ai"
+    },
+    {
+      "package": "@anthropic-ai/sdk",
+      "status": "resolved",
+      "library_id": "/anthropics/anthropic-sdk"
+    }
+  ],
+  "registry_only": [
+    { "package": "next", "version": "14.2.15" },
+    { "package": "react", "version": "18.3.1" }
+  ],
+  "pending_tier1": [
+    {
+      "package": "@medusajs/js-sdk",
+      "tier": 1,
+      "reason": "commerce named in spec, absent from pin-set verification"
+    }
+  ],
+  "pending_tier2": [],
+  "snippet_flags": [
+    {
+      "snippet": "AnthropicStream",
+      "flag": "LEGACY",
+      "detail": "spec uses AI SDK 2.x pattern; C7 shows Messages API"
+    }
+  ],
+  "notes": "Reply continuar stack to spend next 6 C7 calls on pending_tier1 first."
+}

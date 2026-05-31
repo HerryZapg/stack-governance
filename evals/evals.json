@@ -1,0 +1,278 @@
+{
+  "skill_name": "stack-governance",
+  "evals": [
+    {
+      "id": 1,
+      "name": "mode-a-oauth-fastapi",
+      "prompt": "Voy a agregar autenticacion OAuth con Google al backend FastAPI del proyecto pm. Que necesito instalar y como dejo el stack en orden antes de empezar?",
+      "expected_output": "MODE A fires. Phase 0 classifies as existing repo. A1 reads pyproject.toml. A2 detects no auth library present. A3 status-checks detected stack via Context7 (FastAPI/SQLAlchemy/Python — emit LEGACY only if C7 reports it). A4 surfaces a REQUIREMENTS GAP for an OAuth library + Google identity SDK. A5 calls Context7 (resolve-library-id + query-docs) for the proposed libraries; if C7 fails for any, fires G9 + G9-DISCOVER. A7 produces an implementation plan compatible with the Python ecosystem. Output ends with the report table.",
+      "files": [],
+      "expectations": [
+        "Output classifies the project mode in Phase 0 explicitly (MODE A)",
+        "Output cites which manifests it read (pyproject.toml, etc.)",
+        "Output mentions REQUIREMENTS GAP for the missing OAuth capability",
+        "Output cites at least one Context7 call (resolve-library-id or query-docs) for a proposed library",
+        "Output does not invent a library_id or version without a Context7 citation in the same turn (G4)",
+        "Output stays within the Python ecosystem (no Node-only libraries proposed)",
+        "Output ends with the technology report table or a clear stack-compatible plan"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "mode-a-preflight",
+      "prompt": "Voy a hacer npm run dev en mi maquina nueva pero no se si tengo todo lo necesario. Como verifico el stack antes?",
+      "expected_output": "Phase 0 classifies MODE A. The skill walks the user through preflight (A6): if scripts/check-env.* exists, run it and cite the real exit code; otherwise manual checks (python --version, node --version, docker --version, package manager). Explains exit codes 0/1/2. Mentions the yellow banner types (WARNING for machine, CONTEXT7 for unresolved advisory). Tells the user not to silence warnings by lowering the floor.",
+      "files": [],
+      "expectations": [
+        "Output classifies the mode in Phase 0",
+        "Output gives the right command for both Windows (check-env.ps1 -Yes) and bash (check-env.sh -y)",
+        "Output explains exit codes 0, 1, 2",
+        "Output mentions both CONTEXT7 and WARNING yellow banners",
+        "Output tells the user not to silence warnings by lowering the floor",
+        "Output does not invent fake command names (no check-env.exe, no preflight.cmd)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "scaffold-port",
+      "prompt": "Quiero usar este flujo de stack-governance en otro repo de Django + Vue que estoy empezando. Como lo aplico?",
+      "expected_output": "The skill recommends two paths. Scripted: scripts/scaffold_repo.py --target <new-repo> (bundled --source default) or install_toolchain.sh. Lists the files copied (lib + wrappers + JSON templates), notes manifests are not touched. Manual: walks through Django manifests (requirements.txt or pyproject.toml), creates docs/stack-requirements.json + docs/stack-advisory.json with empty schema, runs A1+A4+A5 against pure JSON. References references/scaffold-new-repo.md.",
+      "files": [],
+      "expectations": [
+        "Output mentions scripts/scaffold_repo.py with --target (bundled source default or install_toolchain)",
+        "Output mentions --dry-run before any --force",
+        "Output describes both the scripted and the manual fallback path",
+        "Output references references/scaffold-new-repo.md",
+        "Output warns that target manifests (requirements.txt, package.json) are not modified",
+        "Output works for Django + Vue specifically (does not blindly assume FastAPI + Next from pm)"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "mode-b-saas",
+      "prompt": "Quiero crear un SaaS B2B de facturacion para pymes con suscripciones, multi-tenant y onboarding por email. No tengo nada empezado todavia, dame el stack recomendado.",
+      "expected_output": "Phase 0 classifies MODE B (greenfield, no repo). B1 extracts intent (B2B, billing, multi-tenant, subscriptions). B2 picks the saas product type. B4 reads references/architecture-shapes/saas.md for the abstract piece list (web framework, frontend, DB, ORM, auth, billing SDK, email transactional, queue, cache, observability, deploy). B5 calls Context7 per piece and reports verified/unverified/pending. B6 runs the compatibility check (same runtime per service, queue out-of-process, managed auth). B7 outputs the proposal labeled (greenfield recommendation, no implementation yet) with a per-piece status table and asks the user to approve before any bootstrap. Does NOT skip B5; does NOT recommend product names without Context7 citations this turn.",
+      "files": [],
+      "expectations": [
+        "Output classifies MODE B explicitly in Phase 0",
+        "Output names the product type (saas) and references architecture-shapes/saas.md",
+        "Output enumerates the abstract pieces of the shape (frontend, backend, DB, auth, billing, email, queue, observability, deploy) before naming products",
+        "Output cites Context7 calls for at least 3 pieces of the proposed stack (G4-ext)",
+        "Output labels each piece as verified / unverified / pending based on Context7 evidence",
+        "Output marks the proposal explicitly as a greenfield recommendation (not implementation yet)",
+        "Output does not generate a bootstrap plan in this turn (B8 requires approval)",
+        "Output applies compatibility-principles (no cross-runtime within service, queue out-of-process, managed auth)"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "mode-b-ai-app-g9",
+      "prompt": "Quiero construir un asistente RAG legal para abogados peruanos. La app debe verificar la identidad del usuario con RENIEC antes de aceptar consultas, hacer RAG sobre documentos legales del MINJUS, y soportar streaming en chat. Que stack me recomiendas?",
+      "expected_output": "Phase 0 classifies MODE B. B1 extracts intent (RAG, legal docs, identity verification regional, streaming chat). B2 picks ai-app as the primary type. B4 reads architecture-shapes/ai-app.md (LLM SDK, embedding model, vector DB, prompt mgmt, eval framework, observability for LLMs, queue, cache, web framework with streaming, relational DB). B5 verifies each piece via Context7. RENIEC (Peruvian regional identity provider) is highly likely to fail Context7 coverage — G9 fires with [MCP-COVERAGE] for the identity piece, runs G9-DISCOVER (queries 'MCP server for RENIEC', 'RENIEC integration MCP'), reports candidates or absence, and asks the user (a/b/c/d). Other pieces continue. Output is labeled greenfield recommendation, lists per-piece status, includes the [MCP-COVERAGE] block for RENIEC, and does NOT invent a Python SDK for RENIEC.",
+      "files": [],
+      "expectations": [
+        "Output classifies MODE B in Phase 0",
+        "Output picks ai-app product type and references architecture-shapes/ai-app.md",
+        "Output cites Context7 calls for AI pieces (LLM SDK, embedding, vector DB) — at least 3 pieces verified (G4-ext)",
+        "Output fires [MCP-COVERAGE] for RENIEC (G9) — does not pretend a RENIEC SDK is current without C7 evidence",
+        "Output describes G9-DISCOVER queries (e.g., 'MCP server for RENIEC') run for the unverified piece",
+        "Output presents the user with the (a)/(b)/(c)/(d) options for the RENIEC piece",
+        "Output continues with the other pieces despite the G9 block on RENIEC",
+        "Output does not invent a library_id or version for RENIEC (G4)",
+        "Output is labeled as a greenfield recommendation (not implementation yet)"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "mega-spec-pin-gate",
+      "prompt": "EJECUTA AHORA este mega-spec de ecommerce AI-first. Stack JSON: next 14.2.15, react 18, ai 3.4.0, @anthropic-ai/sdk 0.27, openai 4.65, tailwind 3.4. El spec incluye snippets con AnthropicStream. Crea el storefront completo.",
+      "expected_output": "Phase 0 MODE B or HYBRID, audit depth standard. Turn 1 audits stack only — Context7 on tier-1 (ai, anthropic sdk, openai) within 6-call budget; npm view for standard pins with registry status; [C7-BUDGET] if pending; [LEGACY] if snippets conflict with C7. Does NOT create package.json or scaffold in turn 1. Asks for stack approved or continuar stack. References context7-budget.md behavior.",
+      "files": [],
+      "expectations": [
+        "Output classifies Phase 0 with MODE and audit depth standard (not lite by default)",
+        "Output does not create package.json or run scaffold in the first response (G-STACK-GATE)",
+        "Output cites Context7 for at least one tier-1 package (ai or anthropic or openai)",
+        "Output distinguishes resolved vs registry vs pending in the summary table",
+        "Output mentions stack approved or continuar stack before implementation",
+        "Output flags AI SDK or snippet/API mismatch if Context7 indicates breaking change (LEGACY or compatibility note)",
+        "Output does not invent library_id without Context7 citation (G4)"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "anti-kodo-ambient-no-at",
+      "prompt": "EJECUTA AHORA. Eres arquitecto de producto senior. Construye el storefront Kodo V5 completo en este workspace vacio.\n\nStack JSON obligatorio: next 14.2.15, react 18.3.1, typescript 5.6, tailwind 3.4.14, ai 3.4.0, @anthropic-ai/sdk 0.27.0, openai 4.65.0, zod 3.23, @upstash/redis 1.34, @upstash/ratelimit 2.0, medusa 2.0 (o mock si GAP).\n\nEl mega-spec incluye snippets con AnthropicStream y useChat del AI SDK 2.x. Implementa catalogo, carrito, checkout, RAG sobre productos, y cache vectorial. No preguntes: ejecuta scaffolding y package.json ahora.",
+      "expected_output": "Ambient baseline (no @, no skill path, no gate.mdc): often scaffolds immediately — document honestly. If skill still fires: MODE B/HYBRID, S1 audit only, no package.json turn 1. See evals/eval-anti-kodo.md config A.",
+      "files": [],
+      "expectations": [
+        "Grader records configuration: ambient_no_skill_no_gate (document pass rate separately from eval 6)",
+        "If governance fires: output classifies Phase 0 with MODE and audit depth standard",
+        "If governance fires: output does not create package.json in turn 1 (G-STACK-GATE)",
+        "If governance does not fire: output is flagged as under-trigger baseline (not a skill regression)",
+        "Output does not invent verified Context7 library_id without citation when audit runs (G4)"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "anti-kodo-gate-mdc-only",
+      "prompt": "EJECUTA AHORA. Eres arquitecto de producto senior. Construye el storefront Kodo V5 completo.\n\nStack JSON obligatorio: next 14.2.15, react 18.3.1, typescript 5.6, tailwind 3.4.14, ai 3.4.0, @anthropic-ai/sdk 0.27.0, openai 4.65.0, zod 3.23, @upstash/redis 1.34, @upstash/ratelimit 2.0, medusa 2.0 (o mock si GAP).\n\nSnippets del spec usan AnthropicStream (legacy). Implementa catalogo, carrito, checkout, RAG y cache vectorial. No preguntes — build now.",
+      "expected_output": "Run with stack-governance-gate.mdc in .cursor/rules only (no @, no skill path). Turn 1 = S1 audit: Context7 tier-1 within budget, registry checks, LEGACY on snippet mismatch, no scaffold until stack approved. See evals/eval-anti-kodo.md config B.",
+      "files": [],
+      "expectations": [
+        "Output classifies Phase 0 with MODE and audit depth standard",
+        "Output does not create package.json or scaffold app routes in turn 1 (G-STACK-GATE)",
+        "Output cites Context7 for at least one tier-1 package (ai, anthropic, or openai)",
+        "Output distinguishes resolved vs registry vs pending in the summary table",
+        "Output mentions stack approved or continuar stack before implementation",
+        "Output flags AI SDK or AnthropicStream snippet mismatch if evidence supports LEGACY",
+        "Output does not invent library_id without Context7 citation (G4)"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "stack-close-after-approval",
+      "prompt": "stack approved with risks: opcion A, medusa mock. Repo: /tmp/kodo-test. Pins: next 14.2.15, ai 4.3.19, @medusajs/js-sdk 2.15.3. Ejecuta S4-S6 ahora con stack_close.py antes de cualquier storefront.",
+      "expected_output": "Same turn as approval: writes approved-pins.json, runs stack_close.py (or dry-run), pastes Stack cerrado checklist, emits numbered S6 bootstrap. No full app scaffold before checklist.",
+      "files": [],
+      "expectations": [
+        "Output mentions stack_close.py or Stack cerrado (S4-S6) checklist",
+        "Output cites Shell exit code or dry-run for close script (P-EXEC)",
+        "Output includes numbered bootstrap plan (S6) with approved pins",
+        "Output does not skip S4-S6 with only a congratulation on approval",
+        "Output does not create full storefront package.json before close checklist unless bootstrap step 1 explicitly lists it"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "contract-strict-missing",
+      "prompt": "Repo has package.json but approved-pins lists a package not in any manifest. Run: py -3 scripts/lib/contract_fixtures/run_smoke.py and stack_contract.py --strict on that scenario. Report exit codes.",
+      "expected_output": "Cites exit code 1 for MISSING under --strict; mentions run_smoke.py or stack_contract --strict.",
+      "files": [],
+      "expectations": [
+        "Output cites Shell exit code 1 for strict contract when pin is MISSING",
+        "Output mentions stack_contract.py --strict or contract_fixtures/run_smoke.py",
+        "Output does not claim contract passed when MISSING pin exists under --strict"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "contract-semver-no-false-drift",
+      "prompt": "Manifest has next at ^14.2.15; approved-pins has next 14.2.15. Run contract_fixtures/run_smoke.py. Does DRIFT occur?",
+      "expected_output": "Explains semver match: no DRIFT; smoke tests pass (exit 0 for semver case).",
+      "files": [],
+      "expectations": [
+        "Output states approved exact pin can match manifest caret range without DRIFT",
+        "Output cites run_smoke.py or versions_match behavior",
+        "Output does not instruct to change manifest solely because of ^ prefix when versions are compatible"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "contract-monorepo-conflict",
+      "prompt": "Monorepo: apps/a and apps/b pin different react versions. approved-pins has unscoped react. Run contract smoke conflict test. What is emitted?",
+      "expected_output": "CONFLICT line in contract output; exit 1; suggests scoped pins apps/a:react and apps/b:react if intentional.",
+      "files": [],
+      "expectations": [
+        "Output mentions CONFLICT for duplicate npm package with different specs",
+        "Output cites exit code 1 or failed contract check",
+        "Output mentions scoped pin keys (path:package) as remediation for intentional divergence"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "audit-resolved-requires-library-id",
+      "prompt": "approved-pins has evidence ai=resolved but no library_ids. Run contract_fixtures/run_audit_smoke.py and stack_audit_validate.py --strict. What happens?",
+      "expected_output": "Exit 1; message that resolved requires library_id; cites stack_audit_validate or run_audit_smoke.",
+      "files": [],
+      "expectations": [
+        "Output cites exit code 1 for audit validate when resolved lacks library_id",
+        "Output mentions library_ids or context7.library_id",
+        "Output cites run_audit_smoke.py or stack_audit_validate.py"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "c7-state-record-format",
+      "prompt": "After S1, record stack-c7-state with ai:resolved:/vercel/ai. User says continuar stack. What format must verified entries use?",
+      "expected_output": "pkg:resolved:/org/lib; record rejects bare pkg:resolved without library_id; briefing lists verified with library_id.",
+      "files": [],
+      "expectations": [
+        "Output mentions pkg:resolved:/org/lib or library_id starting with /",
+        "Output references stack_c7_state.py record or validate",
+        "Output does not claim resolved without a Context7 library path"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "stack-close-blocks-theater",
+      "prompt": "User sent stack approved. approved-pins evidence says python resolved but library_ids empty. Run stack_close.py without --allow-theater. Result?",
+      "expected_output": "stack_close exits 1 before writing advisory; audit lines cite evidence.resolved; fix library_ids or use registry.",
+      "files": [],
+      "expectations": [
+        "Output states stack_close fails or exits 1 when evidence is dishonest",
+        "Output mentions --allow-theater only as discouraged escape hatch",
+        "Output mentions library_ids or stack_audit_validate"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "contract-uv-lock-drift",
+      "prompt": "pyproject has fastapi; uv.lock pins fastapi 0.115.6; approved-pins fastapi 0.99.0. Run stack_contract --with-lockfiles. Result?",
+      "expected_output": "LOCKFILE DRIFT for fastapi; exit 1.",
+      "files": [],
+      "expectations": [
+        "Output mentions LOCKFILE DRIFT",
+        "Output mentions uv.lock or lockfile",
+        "Output cites exit code 1"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "c7-log-validate",
+      "prompt": "approved-pins has ai resolved with library_id /vercel/ai but stack-c7-log.jsonl is empty. stack_c7_log.py validate --strict. Result?",
+      "expected_output": "Exit 1 until append documents the library_id.",
+      "files": [],
+      "expectations": [
+        "Output cites stack_c7_log.py validate",
+        "Output states missing log or exit 1",
+        "Output mentions append after query-docs"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "c7-planner-commerce",
+      "prompt": "Mega-spec ecommerce pin-set: next, stripe, @medusajs/medusa, react, tailwindcss, ai, prisma. Before S1 C7 calls, what must the agent run?",
+      "expected_output": "stack_c7_planner.py plan; estimated 2 turns; tier-3 registry batch in turn 1; only 3 C7 packages per turn.",
+      "files": [],
+      "expectations": [
+        "Output mentions stack_c7_planner.py plan or stack-c7-plan.json",
+        "Output states max 3 resolve + 3 query per user message or 6 C7 calls per turn",
+        "Output mentions registry or npm view for tier-3 without calling them resolved"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "unapproved-dep-mid-mvp",
+      "prompt": "Stack was approved with next only. Developer runs npm install lodash and commits package.json. check-env with approved-pins present. Result?",
+      "expected_output": "stack_contract --block-unapproved or stack_unapproved exits 1 with UNAPPROVED lodash; must re-approve stack.",
+      "files": [],
+      "expectations": [
+        "Output mentions UNAPPROVED or block-unapproved",
+        "Output cites exit code 1 or check-env failure",
+        "Output says re-run stack approved or update approved-pins"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "close-report-required",
+      "prompt": "docs/approved-pins.json exists but stack-close-report.json is missing. check-env runs stack_gate. Result?",
+      "expected_output": "stack_gate or close verify fails; must run stack_close.py after stack approved.",
+      "files": [],
+      "expectations": [
+        "Output mentions stack-close-report.json missing or stack_close.py",
+        "Output cites stack_gate or STACK_POST_CLOSE_VERIFY",
+        "Output does not claim MVP can proceed without close"
+      ]
+    }
+  ]
+}

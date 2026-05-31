@@ -1,0 +1,2 @@
+{"schema_version":1,"ts":"2026-05-25T12:00:00Z","tool":"resolve-library-id","package":"fastapi","library_id":"/fastapi/fastapi","turn":1}
+{"schema_version":1,"ts":"2026-05-25T12:00:05Z","tool":"query-docs","package":"fastapi","library_id":"/fastapi/fastapi","note":"recommended range for stack audit"}

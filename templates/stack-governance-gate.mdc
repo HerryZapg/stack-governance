@@ -1,0 +1,59 @@
+---
+description: Stack audit before scaffold — stack-governance Phase 0, C7 budget, stack approved gate
+alwaysApply: true
+---
+
+# Stack governance gate (optional amplifier)
+
+Thin duplicate of **G-STACK-GATE** in the global skill `~/.cursor/skills/stack-governance/SKILL.md`.
+Install when mega-specs skip the skill without `@` (see skill `references/triggering.md`). `EJECUTA` / `implement now` are **not** skill description triggers — this rule enforces the gate instead. Full pipeline S0–S6 lives in the skill.
+
+Apply **stack-governance** before changing dependency manifests or scaffolding.
+
+## PRIORITY — user message contains `stack approved`
+
+If the **current user message** includes **`stack approved`** or **`stack approved with risks`**:
+
+1. **Do not** start another S1/S2 audit or ask for `continuar stack` again.
+2. **Do** G-STACK-CLOSE in this response (mandatory): Write `docs/approved-pins.json` → `stack_audit_validate.py --phase post-close --strict` → **`stack_close.py`** (creates `stack-close-report.json`, `STACK_S6_BOOTSTRAP.md`) → **`stack_roi_verify.py --repo <path>`** (ROI-9) → paste **Stack cerrado** checklist → implement from S6 file.
+3. Confirm on disk: `docs/approved-pins.json` and `docs/stack-close-report.json` with `"ok": true` (never use `--allow-theater` in CI).
+4. App code only **after** steps 1–3 and reading `docs/STACK_S6_BOOTSTRAP.md`.
+5. After bootstrap + `npm install` / `mvn`: `check-env` runs contract `--strict --block-unapproved` + `stack_gate` (close report verify).
+6. If payments or PII: human completes `docs/COMPLIANCE_PAYMENTS_PII.md` before production deploy.
+
+Skipping S4–S6 after approval is a rule violation.
+
+## When this rule fires extra strictly
+
+- User pastes a **mega-spec**, PRD, or pin-set JSON and asks to **implement / ejecutar / build now**.
+- User asks to create `package.json`, `pyproject.toml`, or run `npm create` / `npx create-*` / equivalent.
+- Greenfield or HYBRID with **no** `stack approved` in the thread yet.
+
+## Required sequence
+
+1. **Phase 0** — print `MODE = A | B | HYBRID` and audit depth (`lite` | `standard` | `full`). Mega-spec with pins → **`standard`** (see skill `references/context7-budget.md`).
+2. **Turn 1** — Shell `py -3 scripts/lib/stack_c7_planner.py plan --from-requirements` (or `--packages` from spec); paste turn plan. Context7 only on packages listed for this turn; tier-3 via `registry-cmd` batch in one Shell.
+3. If tier-1/2 still `pending` → `[C7-BUDGET]`, `stack_c7_state.py record`, **stop**; user replies **`continuar stack`** (run `stack_c7_state.py briefing` first).
+4. **G4-MECH:** `resolved` in the table requires a Context7 `library_id` (`/org/lib`). Persist via `stack_c7_state.py record --verified pkg:resolved:/org/lib`. Before recommending approval, `stack_c7_state.py validate --phase pre-approve --strict` must exit 0.
+5. **Do not** scaffold, install deps, or write app code until the user sends **`stack approved`** or **`stack approved with risks`** (list accepted risks).
+
+## After approval (G-STACK-CLOSE — same thread)
+
+When the user sends **`stack approved`** (or **with risks**):
+
+1. Write `docs/approved-pins.json` from the frozen audit table (`evidence` + `library_ids` for each `resolved`).
+2. Run `stack_audit_validate.py --phase post-close --strict`, then `stack_close.py` (see `references/stack-close.md`, `gap-remediation-p4c.md`).
+3. Run `stack_roi_verify.py --repo <path>` — must exit 0 before app code (ROI-9).
+4. Paste **Stack cerrado** checklist; follow **`docs/STACK_S6_BOOTSTRAP.md`**; no new deps without re-approval (G-UNAPPROVED).
+5. After deps install: `check-env` or `stack_contract.py --strict --block-unapproved`.
+
+Do not end the turn on "waiting for approval" if approval was already given.
+
+## Allowed without approval
+
+- Read-only: Glob, Read, Grep, Context7, registry version checks.
+- Answering questions that do not add dependencies.
+
+## Repo toolchain (if present)
+
+After approval: `stack_close.py --repo <path> --pins docs/approved-pins.json --scaffold-if-missing` (S4-S5), then S6 bootstrap in chat.
